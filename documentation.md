@@ -754,7 +754,6 @@ Exit code 0 deletes the PNGs and the HUD says `Saved demo_lap.mp4`. Any other re
 
 These are part of the project history and explain why the code looks the way it does.
 
-- **PyBullet as the simulator.** Planned as the physics world. The Windows pip install compiled from source and stopped on a missing `string.h`. The shipped server does not import PyBullet.
 - **Box cars and a cabin as the default view.** The first Godot cars were boxes, and a cabin was the main camera. The default is now a chase camera behind Kenney meshes. The cabin remains, hidden until C.
 - **Angle-based motion.** Cars disappeared at the end of each straight and showed up a straight’s length ahead. Replaced by `track_frame`.
 - **An overtake that never finished.** The ego matched speed with a car in the left lane and stayed beside it. Braking was limited to a real overlap under 6 m, and an overtake now gives up after 5 seconds if the left lane is blocked and the original target is still far ahead.
@@ -765,24 +764,8 @@ These are part of the project history and explain why the code looks the way it 
 
 ---
 
-## 13. Limits of the demo
 
-State these plainly if the report has a limitations section.
-
-- Cars do not have mass, brakes, or tire grip. Speed changes are linear interpolations.
-- NPCs stay in their own lane for ordinary traffic. The one exception is the barrier: a right-lane NPC moves left to pass it when that lane is free, then returns. They do not overtake a moving car.
-- There is no real collision mesh between cars. A gap rule keeps them apart. If two cars were spawned on top of each other they would not physically push apart.
-- The signal, the barrier, and the crossing do not stop a car that is being driven manually with Space.
-- The OpenCV view is synthetic. It does not steer the car.
-- The Blender generator’s numeric size is not the numeric size of the controller.
-- OpenXR is enabled, but the polished demo path is the desktop chase camera. Controller buttons are not what drive the car.
-- Recording depends on FFmpeg being installed.
-- The server and the game are two processes. After any edit to `simulation_server.py` the Python window must be restarted. After any edit to the GDScript, Play must be started again.
-- There is no map beyond one oval. The exit road is visual. Pedestrians cross the oval at that exit. They do not use a sidewalk network anywhere else.
-
----
-
-## 14. One-page map of “which code runs”
+## 13. One-page map of “which code runs”
 
 | What you see | Code that decides it | Code that draws it |
 | --- | --- | --- |
