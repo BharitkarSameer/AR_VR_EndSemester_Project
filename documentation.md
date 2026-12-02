@@ -1,6 +1,6 @@
 # VR Self-Driving Car Simulator
 
-Project documentation. Authors: Yash Bhutada and Sameer Bharitkar.
+Project documentation. Yash Bhutada and Sameer Bharitkar.
 
 This file describes the demo that was built: the files, how they connect, the driving logic, and how that demo lines up with the original brief. The brief asked for a virtual car on a simulated road, with lane detection, traffic signals, pedestrians, obstacles, autonomous braking, and path planning. The written report is the separate Word file. This document is the project reference.
 
