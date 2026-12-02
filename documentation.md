@@ -2,13 +2,7 @@
 
 Project documentation. Yash Bhutada and Sameer Bharitkar.
 
-This file describes the demo that was built: the files, how they connect, the driving logic, and how that demo lines up with the original brief. The brief asked for a virtual car on a simulated road, with lane detection, traffic signals, pedestrians, obstacles, autonomous braking, and path planning. The written report is the separate Word file. This document is the project reference.
-
-This project shows a car driving itself around a closed oval, sharing the road with other vehicles, changing lanes to pass slower traffic, and optionally stopping for a traffic signal, a barrier, or people crossing at the exit. A Python program decides where every car is. Godot only draws the world and plays the result. Blender was used to build the road mesh that Godot displays.
-
-The working folder is:
-
-`C:\Users\SAMEER BHARITKAR\Documents\VR_Autonomous_Vehicle\autonomous-vehicle`
+A car drives itself around a closed oval, sharing the road with other vehicles, changing lanes to pass slower traffic, and optionally stopping for a traffic signal, a barrier, or people crossing at the exit. Python decides where every car is. Godot draws the world. Blender was used to build the road mesh that Godot displays.
 
 ---
 
@@ -22,7 +16,7 @@ A traffic signal stands over the east straight, next to the exit. It does nothin
 
 Two more buttons use the same idea. **Enable obstacle** places a stopped barrier in the right lane on the west straight. Every car treats it as a vehicle with speed 0 and brakes for it. Your car overtakes it when the left lane is free. The other right-lane cars do the same, one at a time: they move left, pass the barrier, and return to the right lane. The barrier stays on the road. They only remain stopped while the left lane is busy. **Enable pedestrians** shows two people waiting on the sidewalk at the exit. They step into the road only while the signal is red. Cars brake and wait until both have left the asphalt, including if the light turns green before they finish. With either button off, that feature is absent and the previous driving is unchanged.
 
-Nothing in the running demo uses a trained neural network, a real camera, or a physics engine to move the cars. The motion is kinematic: each car has a distance along the oval and a lane offset, and those two numbers are turned into a position every frame. That choice is deliberate. Early attempts to use PyBullet as a physics world failed on this Windows machine, and a kinematic controller made the overtake behavior reliable enough to demonstrate.
+Motion is kinematic. Each car has a distance along the oval and a lane offset, and those two numbers are turned into a position every frame.
 
 ---
 
@@ -30,12 +24,12 @@ Nothing in the running demo uses a trained neural network, a real camera, or a p
 
 | Tool | Version or setup used | Role in this project |
 | --- | --- | --- |
-| Python | 3.11, conda environment `vr_av` | Runs the autopilot. System Python on the machine is 3.13, which was not used for the demo. |
-| Anaconda | `C:\anaconda3` | Creates and activates `vr_av`. |
+| Python | 3.11, conda environment `vr_av` | Runs the autopilot. |
+| Anaconda | path is set in `run_demo.bat` | Creates and activates `vr_av`. |
 | NumPy | installed in `vr_av` | Used by the OpenCV lane-image generator. |
 | OpenCV (`opencv-python`) | installed in `vr_av` | Draws a small synthetic front-camera road image and encodes it as JPEG. |
-| Godot Engine | 4.7.2 stable, `C:\Users\SAMEER BHARITKAR\Documents\Godot\Godot_v4.7.2-stable_win64.exe` | 3D window, cars, scenery, HUD, audio, optional VR. |
-| Blender | scripting tab, `bpy` | Builds the asphalt oval and exports `track_environment.glb`. `bpy` is Blender’s library. It is not installed with pip. |
+| Godot Engine | 4.7.2 stable, path is set in `run_demo.bat` | 3D window, cars, scenery, HUD, audio, optional VR. |
+| Blender | scripting tab, `bpy` | Builds the asphalt oval and exports `track_environment.glb`. `bpy` is Blender’s library. |
 | glTF / GLB | binary glTF | Format shared by Blender, the car models, and Godot. |
 | Kenney car models | CC0 GLB files in `cars/` | Visible sedan, SUV, taxi, police car, and van. |
 | OpenXR | enabled in `project.godot` | Headset path. Without a headset Godot shows an alert, then the desktop camera runs. |
@@ -45,29 +39,35 @@ Nothing in the running demo uses a trained neural network, a real camera, or a p
 | Git | local repository | Version history. `.godot/` is ignored. |
 | Windows command prompt | `run_demo.bat` | Starts the conda server and the Godot game window together. |
 
-PyBullet was investigated and then left out of the running server. `pip install pybullet` on Windows tried to compile from source and failed because the Windows SDK headers were missing (`Cannot open include file: 'string.h'`). A conda-forge build of PyBullet can be installed, but `simulation_server.py` does not import it. Cars are not rigid bodies.
-
-Godot’s project file still lists Jolt as the 3D physics engine. The cars never use it. Their transforms are set directly from the network packet.
+Cars are placed from the network packet. Their position is the oval distance plus the lane offset.
 
 ---
 
-## 3. How to run it
+## 3. How to run this after unzipping
 
-Double-click `run_demo.bat`, or do the two steps by hand.
+The zip has the code, the road, and the car models. It does not contain Godot, Anaconda, or the `vr_av` environment. On a computer where those are missing, `run_demo.bat` cannot start. Do these steps once on that computer. After that, the batch file is enough.
 
-The batch file does three things:
+Blender is not required to watch the demo. The road mesh is already in `track_environment.glb`. FFmpeg is required only for the R key, which records a lap.
 
-1. Opens a command window, activates conda `vr_av`, changes to the project folder, and runs `python simulation_server.py`.
-2. Waits two seconds so the server is listening.
-3. Starts Godot with `--path` set to the project and without `--editor`, so the driving window opens directly instead of the project manager.
+### Step 1. Unzip into one folder
 
-The server window must stay open. Closing the Godot window does not stop Python. Stop the server with Ctrl+C.
+Unzip the project and open the folder that contains `project.godot`, `simulation_server.py`, `run_demo.bat`, `track_environment.glb`, and the `cars` folder. That folder is the project. Copy its full path from the File Explorer address bar. An example is:
 
-If Godot is opened from the editor instead, press Play on `main.tscn`. The first time, OpenXR may show an alert because no headset is present. Click OK. The desktop view then runs.
+```text
+D:\college\autonomous-vehicle
+```
 
-If the driving window says it is waiting for the autopilot, the Python process is not running or it is not the updated `simulation_server.py`.
+### Step 2. Install Godot 4.7
 
-Environment that matches this project:
+Install Godot 4.7.2 standard for Windows and note the full path of the executable. An example is:
+
+```text
+C:\Users\YourName\Documents\Godot\Godot_v4.7.2-stable_win64.exe
+```
+
+### Step 3. Install Anaconda and create `vr_av`
+
+Install Anaconda, or Miniconda, if it is not already on the computer. Open **Anaconda Prompt** and run:
 
 ```text
 conda create -n vr_av python=3.11
@@ -75,7 +75,64 @@ conda activate vr_av
 pip install opencv-python numpy
 ```
 
-PyBullet is not required for the current demo.
+Confirm the prompt shows `(vr_av)` and that this prints a version:
+
+```text
+python -c "import cv2, numpy; print('ok')"
+```
+
+Find `conda.bat` in that same prompt:
+
+```text
+where conda
+```
+
+The path ends in `Scripts\conda.exe`. The file the batch file needs is `condabin\conda.bat` in the same Anaconda folder. Two common locations are:
+
+```text
+C:\anaconda3\condabin\conda.bat
+C:\Users\YourName\anaconda3\condabin\conda.bat
+```
+
+Miniconda uses `miniconda3` in place of `anaconda3`.
+
+### Step 4. Edit the three paths in `run_demo.bat`
+
+Open `run_demo.bat` in a text editor. It currently points at one computer. Change these three paths to the computer that will run the demo, and save the file:
+
+```text
+set "PROJECT=D:\college\autonomous-vehicle"
+set "GODOT=C:\Users\YourName\Documents\Godot\Godot_v4.7.2-stable_win64.exe"
+```
+
+In the `start` line, replace `C:\anaconda3\condabin\conda.bat` with the `conda.bat` path from Step 3. Leave `activate vr_av` as it is, because that is the environment created above.
+
+If any of those three paths is still the original one, the window looks for a folder that is not on this computer and the demo does not start.
+
+### Step 5. Start the demo
+
+Double-click `run_demo.bat`.
+
+1. A command window opens, activates `vr_av`, and runs `python simulation_server.py`.
+2. The batch file waits two seconds.
+3. Godot opens the driving window.
+
+Leave the command window open. Closing only the Godot window leaves Python running. Stop the server with Ctrl+C in that window.
+
+The first time Godot runs, it may show an OpenXR alert because no headset is connected. Click OK. The desktop camera then runs.
+
+If the driving window says it is waiting for the autopilot, the command window is closed or `simulation_server.py` did not start. Start the server again and leave it open.
+
+### Starting the two programs by hand
+
+From **Anaconda Prompt**, after `conda activate vr_av`:
+
+```text
+cd /d D:\college\autonomous-vehicle
+python simulation_server.py
+```
+
+Use the real project path in the `cd` line. Then open Godot 4.7.2, choose that same folder, and press Play on `main.tscn`.
 
 ---
 
@@ -248,7 +305,7 @@ The loop targets 60 Hz. If the last step was sooner than 1/60 of a second, it sl
 | File | What it is |
 | --- | --- |
 | `simulation_server.py` | Autopilot, traffic, signal, lane JPEG, UDP server. About 420 lines. |
-| `opencv_perception_demo.py` | Synthetic road image, plus a separate lane-tracker class used if the file is run by itself. |
+| `opencv_perception_demo.py` | Draws the synthetic road image for the live demo. |
 | `godot_vr_cockpit.gd` | The whole renderer, scenery, HUD, audio, recording, and signal visuals. About 1,160 lines. Attached to the root of `main.tscn`. |
 | `main.tscn` | Godot scene: sky, sun, track instance, desktop camera, OpenXR origin and controllers. |
 | `project.godot` | Project name `Autonomous_Vehicle`, Godot 4.7, Forward Plus, Jolt, D3D12, OpenXR on, main scene `main.tscn`. |
@@ -261,7 +318,7 @@ The loop targets 60 Hz. If the last step was sooner than 1/60 of a second, it sl
 | `cars/van.glb` | npc3 and npc7. |
 | `cars/*.glb.import` | Godot import sidecars. The imported scenes live under `.godot/imported/` after the editor imports them. |
 | `run_demo.bat` | One-click start of conda plus the Godot window. |
-| `blender_track_generator.py` | Run inside Blender only. Not part of the live loop. |
+| `blender_track_generator.py` | Rebuilds the road mesh inside Blender. |
 | `openxr_action_map.tres` | OpenXR action map shipped with the Godot project. |
 | `icon.svg` | Project icon. |
 
@@ -276,15 +333,13 @@ The loop targets 60 Hz. If the last step was sooner than 1/60 of a second, it sl
 | `demo_frames/` | Created only while R is recording. PNG frames at 15 fps. Deleted after a successful FFmpeg encode. |
 | `demo_lap.mp4` | Created next to the project when FFmpeg succeeds. |
 
-`New Text Document.txt` in the project folder is not part of the demo.
-
 ---
 
 ## 6. The road model
 
 ### 6.1 What Blender builds
 
-`blender_track_generator.py` is a Blender Python script. Open Blender, open the Scripting workspace, load the file, and run it. It is not executed by `python simulation_server.py`.
+`blender_track_generator.py` is a Blender Python script. Open Blender, open the Scripting workspace, load the file, and run it.
 
 `clean_scene` deletes existing meshes so a rerun starts empty.
 
@@ -292,11 +347,11 @@ Three materials are created with Principled BSDF nodes:
 
 - `Road_Asphalt`: dark gray `(0.08, 0.08, 0.08)`, roughness 0.85.
 - `Lane_Yellow`: yellow `(1.0, 0.75, 0.05)`, roughness 0.4.
-- `Lane_White`: near-white, roughness 0.4. The white material is defined. The center stripe is the part the script actually builds.
+- `Lane_White`: near-white, roughness 0.4.
 
-`build_curved_track(radius=45.0, width=8.0, segments=128)` walks a full circle of 128 samples. For angles `0` to `pi` the centerline is shifted by `+straight_len/2` on Z. For the other half it is shifted by `-straight_len/2`. `straight_len` is 50. That is the usual stadium trick: two semicircles whose centers are pulled apart, which leaves two straight sections between them. The road is 8 meters wide. Each sample places a left and right edge vertex using the 2D normal of the tangent, then each pair of samples becomes a quad. The mesh object is named `RoadTrack-col` because a `-col` suffix is a Godot convention for generating a collider. The demo never drives on that collider. The name is leftover from the original plan to let physics cars sit on the mesh.
+`build_curved_track(radius=45.0, width=8.0, segments=128)` walks a full circle of 128 samples. For angles `0` to `pi` the centerline is shifted by `+straight_len/2` on Z. For the other half it is shifted by `-straight_len/2`. `straight_len` is 50. That is the usual stadium trick: two semicircles whose centers are pulled apart, which leaves two straight sections between them. The road is 8 meters wide. Each sample places a left and right edge vertex using the 2D normal of the tangent, then each pair of samples becomes a quad. The mesh object is named `RoadTrack-col`.
 
-`_build_center_markings` adds short raised quads, 18 cm wide and 2 cm above the road, on every other sample, as a dashed center line. Those faces use the yellow material. The comment in the script says the stripe is there so a camera pipeline could see it. The live demo does not photograph this mesh.
+`_build_center_markings` adds short raised quads, 18 cm wide and 2 cm above the road, on every other sample, as a dashed center line. Those faces use the yellow material.
 
 `export_gltf` writes a binary glTF with `export_yup=True`, which matches Godot’s Y-up axis. In the current file the call at the bottom is commented out:
 
@@ -308,7 +363,7 @@ build_curved_track()
 
 So running the script rebuilds the mesh inside Blender and does not overwrite the GLB unless that line is enabled. The GLB already in the project is the one Godot instances.
 
-### 6.2 Why the Python path does not copy the Blender numbers
+### 6.2 Track size used by the autopilot
 
 The Blender generator uses radius 45 m and a 50 m straight. After the mesh was imported, the visible oval was measured and the controller was fitted to the mesh that actually appears in Godot:
 
@@ -323,7 +378,7 @@ The Blender generator uses radius 45 m and a 50 m straight. After the mesh was i
 
 Godot’s recording constant `LAP_METERS` is 342, the same lap rounded for the “record one lap” feature.
 
-An earlier controller moved cars by angle only. On a circle that works. On this oval the two straights are 45 m of road that an angle does not include, so at each end of a straight the car jumped about 45 m. That was the bug where a car vanished and reappeared far ahead. `track_frame` fixes it by taking arc length in meters.
+Cars move by arc length in meters. An angle-only step would skip the two 45 m straights and jump at the end of each one. `track_frame` includes those straights.
 
 ### 6.3 `track_frame`: one number becomes a pose
 
@@ -411,7 +466,7 @@ Modes are `LANE_KEEP`, `OVERTAKE`, `MERGE_RIGHT`, and `MANUAL`.
 - Lane target becomes the left lane. The actual lane value is eased toward that target with a lerp, so the car slides across instead of jumping.
 - `gap_ahead` is the forward distance from the car being passed to the ego. Once the ego is in front, this number is small.
 - Merge back to the right when the ego is actually in the left lane (`lane` within 0.8 m of `LANE_LEFT`), the passed car is between 8 m and 35 m behind, and the right lane has 6 m behind and 12 m ahead clear.
-- Abort if the attempt has lasted more than 5 seconds, the target is still more than 40 m ahead, and the left lane itself has a slower car inside 12 m. The ego then merges right and gives up that pass. This was added after a run where the ego matched a left-lane car’s speed and sat beside it instead of finishing the pass.
+- Abort if the attempt has lasted more than 5 seconds, the target is still more than 40 m ahead, and the left lane itself has a slower car inside 12 m. The ego then merges right and gives up that pass.
 
 **Merge right**
 
@@ -444,9 +499,9 @@ The 5.5 m/s floor keeps ordinary traffic moving. The signal, the barrier queue, 
 
 ### 7.5 Integration and the steering number
 
-`integrate` does `t = (t + speed * dt) mod PERIMETER` for every car, including the ego. There is no acceleration model beyond the lerp, no tire model, and no collision response. Separation is done by not choosing a speed that closes the gap.
+`integrate` does `t = (t + speed * dt) mod PERIMETER` for every car, including the ego. Cars stay apart because the speed rules keep a gap.
 
-The steering angle sent to the wheel is visual. It is not fed back into the path.
+The steering angle turns the wheel in the picture. The path is the oval distance plus the lane.
 
 - Lateral rate is how fast `lane` changed this frame, times 40, so a lane change turns the wheel.
 - Curvature is the change in forward direction between `t` and `t + 8` meters, converted to degrees and scaled by 3.5, so the wheel turns on the bends.
@@ -491,7 +546,7 @@ Only while enabled:
 
 ### 8.4 How a queue is formed
 
-The first version stopped every car at the same distance in front of the line. They all drove to that one arc position and overlapped. The current rule is per car and per lane.
+Each lane queues on its own.
 
 `apply_signal` ignores the car when the light is off, when the light is green, or when the line is more than 55 m ahead.
 
@@ -534,7 +589,7 @@ Braking uses the same queue as the light, and only for vehicles still in the rig
 
 Going around the barrier, without removing it:
 
-The first version of this feature left every right-lane NPC stopped until the obstacle button was turned off. That was the bug. The current rule lets them pass while the barrier stays in place. `_update_obstacle_pass` and `_obstacle_lane_target` do it. A car is stored in `obstacle_passers` only when all of these are true:
+Right-lane cars pass the barrier while it stays in place. `_update_obstacle_pass` and `_obstacle_lane_target` do it. A car is stored in `obstacle_passers` only when all of these are true:
 
 - The obstacle button is on.
 - The car’s `home_lane` is the right lane. Left-lane traffic never detours.
@@ -555,7 +610,7 @@ If the light leaves red while they are still walking, they finish the crossing. 
 
 While either person has `on_road` set, `apply_crossing` uses the same per-lane queue, aimed at `CROSS_S` (the arc length of that crosswalk). Cars in both lanes stop about 8 m before the people. A new overtake is refused inside 40 m of an occupied crossing, and an overtake already in progress is cancelled inside 32 m so the ego does not change lanes through them.
 
-Manual driving with Space is not forced to stop for the light, the barrier, or the crossing. That matches the earlier signal behavior.
+Manual driving with Space keeps the keyboard in control at the light, the barrier, and the crossing.
 
 ---
 
@@ -568,7 +623,7 @@ Manual driving with Space is not forced to stop for the light, the barrier, or t
 - Two heads under the arm, near `x = 42.2` and `x = 38.0`, `z = 3.2`, so they hang over the east straight just past the waiting point.
 - Each head is a dark housing 1.35 m wide and 3.7 m tall.
 - Three unshaded spheres of radius 0.48 m sit on the face toward negative Z, which is the direction the cars are coming from. Red is on top, then yellow, then green.
-- Each lamp has an omni light, range 18 m, energy 0 until that color is active. Active energy is 10, so the lamp reads at night and not only as a tiny emissive pixel.
+- Each lamp has an omni light, range 18 m, energy 0 until that color is active. Active energy is 10.
 - A white stop bar, 11 m wide, sits at `(40.2, 0.08, −8)`. It is hidden until the button is on.
 
 `_show_signal` paints only the lamp that matches `signal.state`. `"off"` leaves all three dark.
@@ -577,7 +632,7 @@ Manual driving with Space is not forced to stop for the light, the barrier, or t
 
 ## 9. What Godot does, function by function
 
-The script extends `Node3D` and states in its first comment that it renders telemetry and that the cars do not drive themselves.
+The script extends `Node3D` and renders the telemetry.
 
 ### 9.1 Startup
 
@@ -628,7 +683,7 @@ C toggles `cockpit_view`. In that view the cockpit camera becomes current, the c
 
 **Buildings.** All boxes, with glass bands every 4 m of height. Numbers start at 101 and increase by 2, drawn as `Label3D` on the face that points toward the oval.
 
-- Nine blocks on the west wall at `x = −60`, from `z = −56` to `z = 56`, with no gap. The west side of the oval is meant to show buildings and nothing else.
+- Nine blocks on the west wall at `x = −60`, from `z = −56` to `z = 56`, with no gap. The west side is a solid row of buildings.
 - A second row at `x = −78`.
 - East blocks at `x = 60` and `x = 78`, but any block whose Z is within 16 m of zero is skipped. That gap is the exit.
 - Rows across the north at `z = 80` and `z = 94`, and across the south at `z = −80` and `z = −94`.
@@ -674,9 +729,7 @@ The center screen inside the cockpit repeats mode and km/h, and the wheel’s Z 
 
 **Lane camera.** Five times a second Python calls `generate_test_frame`. Curvature is the steering angle times 0.25, clamped to ±40. Lateral offset is `(right_lane − current_lane) * 22`, so a move into the left lane shifts the painted lines. The image is 480×360, resized to 160×90, JPEG quality 55, then base64. Godot decodes it with `Image.load_jpg_from_buffer` and puts it on the `TextureRect`.
 
-The picture is not a render of the Godot camera. It is a drawing: sky, grass, a gray trapezoid, two white edge lines, and a dashed yellow center. `obstacle` is always false in the live call. The point of the inset is to show an OpenCV-style front view reacting to steering and lane offset.
-
-If `opencv_perception_demo.py` is run by itself, `VisualLaneTracker` also runs. It warps the synthetic frame with `getPerspectiveTransform`, thresholds white and yellow in HSV, finds histogram peaks in the left and right halves, and prints a pixel error. That class is not called by `simulation_server.py`. The live demo generates the image. It does not close the loop by steering from the image. Steering comes from the track geometry and the lane state machine.
+The inset is a drawing: sky, grass, a gray trapezoid, two white edge lines, and a dashed yellow center. Steering and the current lane set the curve and the sideways shift of those lines.
 
 ### 9.8 Recording one lap
 
@@ -705,7 +758,6 @@ Exit code 0 deletes the PNGs and the HUD says `Saved demo_lap.mp4`. Any other re
 - Main scene uid points at `main.tscn`.
 - Window stretch mode `canvas_items`, aspect `expand`, so the HUD scales with the window.
 - VSync mode 0 (disabled) at the project level as well.
-- 3D physics engine Jolt. Unused by the kinematic cars.
 - Windows rendering driver `d3d12`.
 - `openxr/enabled=true`.
 
@@ -728,17 +780,17 @@ Exit code 0 deletes the PNGs and the HUD says `Saved demo_lap.mp4`. Any other re
 
 ---
 
-## 11. Design decisions that matter in a report
+## 11. Design decisions
 
 **Split brain and renderer.** The driving rules can be printed, logged, and restarted without reloading meshes. Godot can be closed and reopened while Python keeps the cars moving. The cost is that both programs must be running, and a stale Python process will keep the old behavior until it is restarted.
 
-**Kinematic oval instead of a physics vehicle.** A full vehicle needs suspension, tire friction, and a collision world. Those were the original PyBullet goal. On this machine the pip build could not find the Windows SDK. Even after a conda binary exists, a physics car on a closed oval is harder to keep in lane and harder to make overtake cleanly. The demo therefore treats the road as a measured centerline and treats lane offset as a number. The picture still looks like driving because position, heading, wheel angle, and indicators all come from that motion.
+**Kinematic oval.** Each car is a distance along the measured centreline plus a lane offset. Position, heading, wheel angle, and indicators all come from that motion.
 
-**Arc length, not angle.** The oval is not a circle. Any controller that only increments an angle will skip the straights. Section 6.3 is the fix, and it is also why the signal can be placed “9 meters before the exit” in real meters.
+**Arc length.** The oval is measured in meters, including the straights. That is how the signal sits 9 meters before the exit.
 
-**Godot does not simulate traffic.** If the packet stops, cars freeze and the waiting label returns. They do not have a second, hidden controller.
+**Traffic lives in Python.** When the packet stops, the cars freeze and the waiting label returns.
 
-**The signal, the barrier, and the crossing are opt-in.** Each has its own button and each defaults to off, so a demonstration of ordinary overtaking is unchanged until the operator asks for that feature. Pedestrians are also tied to the red lamp: the pedestrian button only lets them wait on the sidewalk until **Enable signal** is on and the light is red.
+**The signal, the barrier, and the crossing are opt-in.** Each has its own button and each defaults to off, so ordinary overtaking stays as it is until that button is turned on. Pedestrians are also tied to the red lamp: the pedestrian button only lets them wait on the sidewalk until **Enable signal** is on and the light is red.
 
 **Indicators were placed after the model yaw.** A 180 degree mesh yaw swaps visual left and right. The lamp coordinates are swapped to match the side the viewer sees. The blinker string from Python is still `"left"` when the car is moving to the negative-lane side.
 
@@ -748,22 +800,7 @@ Exit code 0 deletes the PNGs and the HUD says `Saved demo_lap.mp4`. Any other re
 
 ---
 
-## 12. What was tried and then changed
-
-These are part of the project history and explain why the code looks the way it does.
-
-- **Box cars and a cabin as the default view.** The first Godot cars were boxes, and a cabin was the main camera. The default is now a chase camera behind Kenney meshes. The cabin remains, hidden until C.
-- **Angle-based motion.** Cars disappeared at the end of each straight and showed up a straight’s length ahead. Replaced by `track_frame`.
-- **An overtake that never finished.** The ego matched speed with a car in the left lane and stayed beside it. Braking was limited to a real overlap under 6 m, and an overtake now gives up after 5 seconds if the left lane is blocked and the original target is still far ahead.
-- **Reversed indicators.** Left and right lamps were swapped after `MODEL_YAW` was taken into account.
-- **Lake and buildings swapped relative to an early request.** The lake is inside the oval. Buildings are outside. The west side is a solid row. The east side has a gap and an exit road.
-- **A signal that stopped every car on the same point.** Cars overlapped at the line. The queue rule and the “do not change lanes into the queue” rule replaced that. The lamp was also too small and faced away from traffic. It is now a gantry over the lanes, facing the cars that approach on the east straight.
-- **A Godot parse error on `sky_mat`.** The sky material variable has to be declared on the script. Night mode assigns it in `_cache_world` and reads it in `_set_night`.
-
----
-
-
-## 13. One-page map of “which code runs”
+## 12. Where each part is implemented
 
 | What you see | Code that decides it | Code that draws it |
 | --- | --- | --- |
@@ -776,14 +813,14 @@ These are part of the project history and explain why the code looks the way it 
 | Barrier in the right lane, and cars going around it | `apply_obstacle`, `_update_obstacle_pass`, `_obstacle_lane_target` | `_build_obstacle`, `_show_obstacle` |
 | People at the exit | `step_pedestrians`, `apply_crossing` | `_build_pedestrians`, `_show_pedestrians` |
 | Lake, buildings, exit, clouds, birds | nothing in Python | `_build_scenery` and the per-frame cloud and bird updates |
-| Road mesh | not used as a collider | `track_environment.glb` from Blender |
+| Road mesh | Blender export | `track_environment.glb` |
 | Lane-camera inset | `generate_test_frame`, JPEG, base64 | `_show_lane_frame` |
 | Night | nothing in Python | `_set_night` |
 | Engine and chimes | speed and mode in the packet | `_fill_audio` |
 | Lap video | distance traveled in Godot | `_update_recording`, FFmpeg |
 | VR headset | nothing in Python | `_init_xr`, `XROrigin3D` |
 
-The shortest accurate description of the project is: Blender made the road, Godot draws a society oval and the vehicles, and a Python kinematic autopilot on a measured centerline tells Godot where those vehicles are, when they may pass, when an optional traffic light should hold them, when a barrier should make them brake and go around, and when two pedestrians on a red light should hold them at the exit.
+Blender made the road. Godot draws the oval and the vehicles. A Python kinematic autopilot on a measured centerline tells Godot where those vehicles are, when they may pass, when an optional traffic light should hold them, when a barrier should make them brake and go around, and when two pedestrians on a red light should hold them at the exit.
 
 ---
 
