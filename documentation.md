@@ -806,21 +806,3 @@ The shortest accurate description of the project is: Blender made the road, Godo
 
 ---
 
-## 15. Original brief against what was built
-
-“Built” means it is in the running demo. “Partial” means a related behavior exists. “Not built” means it is future work.
-
-| Brief item | Status | What the demo actually does |
-| --- | --- | --- |
-| A virtual car navigates a simulated road | Built | The ego sedan drives a closed oval with nine other vehicles. Godot renders. Python decides motion. |
-| Lane detection | Partial | The car stays in lane because the centerline is known. A synthetic OpenCV road image is shown in the corner and shifts with the lane. `VisualLaneTracker` can measure lane deviation on that synthetic image, but the live autopilot does not steer from it. |
-| Traffic signals | Built | Opt-in button. Green 12 s, yellow 3 s, red 9 s. Cars queue per lane at the east exit. Off leaves the original autopilot unchanged. |
-| Pedestrians | Built | Opt-in button. Two people wait at the exit and cross only while the signal is red. Cars in both lanes brake until the road is clear. If the signal button is off, they stay on the sidewalk. |
-| Obstacles | Built | Opt-in button. A stopped orange-and-white barrier sits in the right lane on the west straight. Cars brake and queue. The ego overtakes when the left lane is free. Other right-lane cars pass one at a time and return to their lane. The barrier is not removed to make them move. |
-| Autonomous braking | Built | Speed is reduced for a slower lead, for a red or yellow light, for the barrier, and for a pedestrian on the road. This is a kinematic gap rule, not a brake-pedal or tire model. |
-| Path planning | Partial | The route is the measured oval. The planner chooses the right lane or a temporary move into the left lane to pass a slower car or the barrier, then merges back. A cyan preview shows that path. It does not search a new route off the oval. |
-| PyBullet | Not built | It was the planned physics world. The Windows pip build failed, and the running server does not import it. Motion is kinematic on the measured centerline. |
-| OpenCV and NumPy | Built, with a limit | Both are in the project. OpenCV draws the lane inset. NumPy supports that script. The image is not a camera view of the 3D road. |
-| VR | Partial | OpenXR is enabled. The finished view is the desktop chase camera. A cockpit is available with the C key. |
-
-The lane inset does not steer the car. PyBullet is not in the running server. The route does not leave the oval.
