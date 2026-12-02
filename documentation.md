@@ -1,6 +1,6 @@
 # VR Self-Driving Car Simulator
 
-Project documentation. Authors: Yash Bhutada and Sameer Bharitkar.
+Project documentation. Yash Bhutada and Sameer Bharitkar.
 
 This file describes the demo that was built: the files, how they connect, the driving logic, and how that demo lines up with the original brief. The brief asked for a virtual car on a simulated road, with lane detection, traffic signals, pedestrians, obstacles, autonomous braking, and path planning. The written report is the separate Word file. This document is the project reference.
 
@@ -742,8 +742,6 @@ Exit code 0 deletes the PNGs and the HUD says `Saved demo_lap.mp4`. Any other re
 
 **Indicators were placed after the model yaw.** A 180 degree mesh yaw swaps visual left and right. The lamp coordinates are swapped to match the side the viewer sees. The blinker string from Python is still `"left"` when the car is moving to the negative-lane side.
 
-**The lane inset is illustrative.** It shows the OpenCV image pipeline and it moves with the car, but it is not a sensor looking at `track_environment.glb`. A report should not describe it as camera-based lane detection of the 3D scene. The detection class is in the same file and can be described as a standalone test of inverse perspective mapping and color thresholding.
-
 **The Blender script and the runtime oval are related, not identical.** The script’s radius is 45 m and its straight is 50 m. The controller was fitted to the imported mesh at radius 40.15 m and straight 45 m. Regenerating the GLB from the script without also refitting `TRACK_RADIUS` and `TRACK_STRAIGHT` would put the cars beside the visible asphalt.
 
 **Car paint is procedural.** The GLBs supply the shape. Godot replaces materials so the ten cars can be told apart. Credits for the meshes belong to the Kenney vehicle kit, which is CC0.
@@ -754,7 +752,6 @@ Exit code 0 deletes the PNGs and the HUD says `Saved demo_lap.mp4`. Any other re
 
 These are part of the project history and explain why the code looks the way it does.
 
-- **PyBullet as the simulator.** Planned as the physics world. The Windows pip install compiled from source and stopped on a missing `string.h`. The shipped server does not import PyBullet.
 - **Box cars and a cabin as the default view.** The first Godot cars were boxes, and a cabin was the main camera. The default is now a chase camera behind Kenney meshes. The cabin remains, hidden until C.
 - **Angle-based motion.** Cars disappeared at the end of each straight and showed up a straight’s length ahead. Replaced by `track_frame`.
 - **An overtake that never finished.** The ego matched speed with a car in the left lane and stayed beside it. Braking was limited to a real overlap under 6 m, and an overtake now gives up after 5 seconds if the left lane is blocked and the original target is still far ahead.
@@ -765,24 +762,8 @@ These are part of the project history and explain why the code looks the way it 
 
 ---
 
-## 13. Limits of the demo
 
-State these plainly if the report has a limitations section.
-
-- Cars do not have mass, brakes, or tire grip. Speed changes are linear interpolations.
-- NPCs stay in their own lane for ordinary traffic. The one exception is the barrier: a right-lane NPC moves left to pass it when that lane is free, then returns. They do not overtake a moving car.
-- There is no real collision mesh between cars. A gap rule keeps them apart. If two cars were spawned on top of each other they would not physically push apart.
-- The signal, the barrier, and the crossing do not stop a car that is being driven manually with Space.
-- The OpenCV view is synthetic. It does not steer the car.
-- The Blender generator’s numeric size is not the numeric size of the controller.
-- OpenXR is enabled, but the polished demo path is the desktop chase camera. Controller buttons are not what drive the car.
-- Recording depends on FFmpeg being installed.
-- The server and the game are two processes. After any edit to `simulation_server.py` the Python window must be restarted. After any edit to the GDScript, Play must be started again.
-- There is no map beyond one oval. The exit road is visual. Pedestrians cross the oval at that exit. They do not use a sidewalk network anywhere else.
-
----
-
-## 14. One-page map of “which code runs”
+## 13. One-page map of “which code runs”
 
 | What you see | Code that decides it | Code that draws it |
 | --- | --- | --- |
@@ -806,21 +787,3 @@ The shortest accurate description of the project is: Blender made the road, Godo
 
 ---
 
-## 15. Original brief against what was built
-
-“Built” means it is in the running demo. “Partial” means a related behavior exists. “Not built” means it is future work.
-
-| Brief item | Status | What the demo actually does |
-| --- | --- | --- |
-| A virtual car navigates a simulated road | Built | The ego sedan drives a closed oval with nine other vehicles. Godot renders. Python decides motion. |
-| Lane detection | Partial | The car stays in lane because the centerline is known. A synthetic OpenCV road image is shown in the corner and shifts with the lane. `VisualLaneTracker` can measure lane deviation on that synthetic image, but the live autopilot does not steer from it. |
-| Traffic signals | Built | Opt-in button. Green 12 s, yellow 3 s, red 9 s. Cars queue per lane at the east exit. Off leaves the original autopilot unchanged. |
-| Pedestrians | Built | Opt-in button. Two people wait at the exit and cross only while the signal is red. Cars in both lanes brake until the road is clear. If the signal button is off, they stay on the sidewalk. |
-| Obstacles | Built | Opt-in button. A stopped orange-and-white barrier sits in the right lane on the west straight. Cars brake and queue. The ego overtakes when the left lane is free. Other right-lane cars pass one at a time and return to their lane. The barrier is not removed to make them move. |
-| Autonomous braking | Built | Speed is reduced for a slower lead, for a red or yellow light, for the barrier, and for a pedestrian on the road. This is a kinematic gap rule, not a brake-pedal or tire model. |
-| Path planning | Partial | The route is the measured oval. The planner chooses the right lane or a temporary move into the left lane to pass a slower car or the barrier, then merges back. A cyan preview shows that path. It does not search a new route off the oval. |
-| PyBullet | Not built | It was the planned physics world. The Windows pip build failed, and the running server does not import it. Motion is kinematic on the measured centerline. |
-| OpenCV and NumPy | Built, with a limit | Both are in the project. OpenCV draws the lane inset. NumPy supports that script. The image is not a camera view of the 3D road. |
-| VR | Partial | OpenXR is enabled. The finished view is the desktop chase camera. A cockpit is available with the C key. |
-
-The lane inset does not steer the car. PyBullet is not in the running server. The route does not leave the oval.
